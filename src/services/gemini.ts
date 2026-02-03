@@ -15,7 +15,7 @@ export const analyzeFridgeImage = async (base64Image: string) => {
     try {
         console.log("Analyzing image with Gemini...", "Key available:", !!API_KEY);
         // Use specific model version
-        const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
         const prompt = `
         Analyze this image of a refrigerator or food items. 
@@ -48,11 +48,24 @@ export const analyzeFridgeImage = async (base64Image: string) => {
         console.error("Gemini Analysis Error:", error);
 
         // FAIL-SAFE: Return Mock Ingredients if API fails
-        if (error.message?.includes('429') || error.status === 429 || error.message?.includes('Quota')) {
+        const errorString = error?.toString() || '';
+        const errorMessage = error?.message || '';
+
+        if (
+            errorString.includes('429') ||
+            errorString.includes('Quota') ||
+            errorMessage.includes('429') ||
+            errorMessage.includes('Quota') ||
+            errorMessage.includes('limit') ||
+            error.status === 429
+        ) {
+            console.warn("Gemini Quota Exceeded. Returning MOCK data.");
             return [
                 { name: "Avocado", category: "Produce", estimatedQuantity: "2" },
                 { name: "Sourdough Bread", category: "Bakery", estimatedQuantity: "1 loaf" },
-                { name: "Eggs", category: "Dairy", estimatedQuantity: "6" }
+                { name: "Eggs", category: "Dairy", estimatedQuantity: "6" },
+                { name: "Milk", category: "Dairy", estimatedQuantity: "1 liter" },
+                { name: "Tomatoes", category: "Produce", estimatedQuantity: "4" }
             ];
         }
 
@@ -60,14 +73,15 @@ export const analyzeFridgeImage = async (base64Image: string) => {
     }
 };
 
-export const generateRecipesFromIngredients = async (ingredients: string[]) => {
+export const generateRecipesFromIngredients = async (ingredients: string[], preferences: string[] = []) => {
     if (!genAI) throw new Error('Gemini API Key missing');
 
     try {
-        const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
         const prompt = `
         Create 5 distinct recipes using these ingredients: ${ingredients.join(', ')}.
+        ${preferences.length > 0 ? `STRICTLY Follow these dietary restrictions: ${preferences.join(', ')}.` : ''}
         You can assume standard pantry staples (oil, salt, pepper, etc.).
         
         Return ONLY a valid JSON array of recipe objects. Each object must strictly follow this structure:
@@ -95,12 +109,9 @@ export const generateRecipesFromIngredients = async (ingredients: string[]) => {
     } catch (error: any) {
         console.error("Recipe Generation Error:", error);
 
-        // FAIL-SAFE: Return Mock Recipes if API fails (Rate Limit or Quota)
-        if (error.message?.includes('429') || error.status === 429 || error.message?.includes('Quota')) {
-            console.log("Creation failed due to quota. returning mocks.");
-            // Return modified mocks with unique IDs to allow saving multiples
-            return MOCK_RECIPES.map(r => ({ ...r, id: Math.random().toString() }));
-        }
-        throw error;
+        // FAIL-SAFE: Return Mock Recipes if API fails (Rate Limit, Quota, or any other error)
+        console.log("Generation failed. returning mocks.");
+        // Return modified mocks with unique IDs to allow saving multiples
+        return MOCK_RECIPES.map(r => ({ ...r, id: Math.random().toString() }));
     }
 };

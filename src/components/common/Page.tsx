@@ -5,7 +5,7 @@ import { theme } from '../../theme';
 
 export const Page: React.FC<ViewProps> = ({ children, style, ...props }) => {
     return (
-        <SafeAreaView style={[styles.container, style]} {...props} edges={['top']}>
+        <SafeAreaView style={[styles.container, style]} {...props}>
             <StatusBar barStyle="light-content" />
             {children}
         </SafeAreaView>

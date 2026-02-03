@@ -11,6 +11,9 @@ import { analyzeFridgeImage, generateRecipesFromIngredients } from '../../servic
 import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { recipeStore } from '../../store/recipeStore';
+import { preferencesStore } from '../../store/preferencesStore';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { Calendar } from 'lucide-react-native';
 
 export default function FridgeScreen() {
     const router = useRouter();
@@ -20,7 +23,43 @@ export default function FridgeScreen() {
     const [analyzing, setAnalyzing] = useState(false);
     const [generatingRecipes, setGeneratingRecipes] = useState(false);
     const [scannedIngredients, setScannedIngredients] = useState<any[]>([]);
+
+    // Expiry Date Logic
+    const [selectedIngredientIndex, setSelectedIngredientIndex] = useState<number | null>(null);
+    const [showDatePicker, setShowDatePicker] = useState(false);
+
     const cameraRef = useRef<CameraView>(null);
+
+    const handleDateChange = (event: any, selectedDate?: Date) => {
+        console.log("Setting expiry date:", selectedDate); // Debug log to force bundle update
+        setShowDatePicker(false);
+        if (selectedDate && selectedIngredientIndex !== null) {
+            // Safety check: ensure index is valid
+            if (selectedIngredientIndex >= 0 && selectedIngredientIndex < scannedIngredients.length) {
+                const updatedIngredients = [...scannedIngredients];
+                // Properly copy the item before mutating
+                updatedIngredients[selectedIngredientIndex] = {
+                    ...updatedIngredients[selectedIngredientIndex],
+                    expiryDate: selectedDate.toISOString()
+                };
+                setScannedIngredients(updatedIngredients);
+            }
+            setSelectedIngredientIndex(null);
+        }
+    };
+
+    const openDatePicker = (index: number) => {
+        setSelectedIngredientIndex(index);
+        setShowDatePicker(true);
+    };
+
+    const getExpiryColor = (isoDate?: string) => {
+        if (!isoDate) return theme.colors.text.muted;
+        const days = Math.ceil((new Date(isoDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+        if (days < 0) return theme.colors.error; // Expired
+        if (days <= 3) return '#FF9500'; // Warning (Orange)
+        return theme.colors.success; // Safe
+    };
 
     const pickImage = async () => {
         if (!mediaPermission) return;
@@ -104,7 +143,8 @@ export default function FridgeScreen() {
         setGeneratingRecipes(true);
         try {
             const ingredientNames = scannedIngredients.map(i => i.name);
-            const recipes = await generateRecipesFromIngredients(ingredientNames);
+            const preferences = preferencesStore.getPreferences();
+            const recipes = await generateRecipesFromIngredients(ingredientNames, preferences);
 
             recipeStore.addRecipes(recipes);
             router.push("/(tabs)/recipes");
@@ -172,14 +212,33 @@ export default function FridgeScreen() {
                             </TouchableOpacity>
                         </View>
 
+                        {showDatePicker && (
+                            <DateTimePicker
+                                value={selectedIngredientIndex !== null && scannedIngredients[selectedIngredientIndex]?.expiryDate ? new Date(scannedIngredients[selectedIngredientIndex].expiryDate) : new Date()}
+                                mode="date"
+                                display="default"
+                                onChange={handleDateChange}
+                                minimumDate={new Date()}
+                            />
+                        )}
+
                         {scannedIngredients.map((item, index) => (
                             <Card key={index} style={styles.ingredientCard}>
                                 <View style={styles.ingredientRow}>
-                                    <View>
+                                    <View style={{ flex: 1 }}>
                                         <Text variant="body">{item.name}</Text>
                                         <Text variant="caption" color="secondary">{item.estimatedQuantity} • {item.category}</Text>
                                     </View>
-                                    <Check color={theme.colors.primary} size={20} />
+
+                                    <TouchableOpacity
+                                        onPress={() => openDatePicker(index)}
+                                        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, padding: 8, backgroundColor: theme.colors.surface, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.border }}
+                                    >
+                                        <Calendar size={14} color={getExpiryColor(item.expiryDate)} />
+                                        <Text variant="caption" style={{ color: getExpiryColor(item.expiryDate) }}>
+                                            {item.expiryDate ? new Date(item.expiryDate).toLocaleDateString() : 'Set Expiry'}
+                                        </Text>
+                                    </TouchableOpacity>
                                 </View>
                             </Card>
                         ))}
@@ -194,6 +253,8 @@ export default function FridgeScreen() {
                         />
                     </View>
                 )}
+
+
             </ScrollView>
 
             <Modal visible={isCameraVisible} animationType="slide">

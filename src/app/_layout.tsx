@@ -4,23 +4,18 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-SplashScreen.preventAutoHideAsync();
+// SplashScreen.preventAutoHideAsync(); // Commenting out to debug android hang
 
 export default function RootLayout() {
-    const [fontsLoaded] = useFonts({
-        // Standard system fonts for now, can add custom ones later
-    });
+    // Simplified font loading or asset loading check
+    // Since we aren't loading custom fonts yet, we can hide splash screen immediately
+    // const onLayoutRootView = useCallback(async () => {
+    //    await SplashScreen.hideAsync();
+    // }, []);
 
-    const onLayoutRootView = useCallback(async () => {
-        if (fontsLoaded) {
-            await SplashScreen.hideAsync();
-        }
-    }, [fontsLoaded]);
-
-    if (!fontsLoaded) return null;
-
+    // Just render directly to see if app mounts
     return (
-        <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
+        <GestureHandlerRootView style={{ flex: 1 }}>
             <Stack
                 screenOptions={{
                     headerShown: false,

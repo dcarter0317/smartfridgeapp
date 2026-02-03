@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Refrigerator, Utensils, ShoppingCart, BookHeart } from 'lucide-react-native';
+import { Refrigerator, Utensils, ShoppingCart, BookHeart, Settings } from 'lucide-react-native';
 import { theme } from '../../theme';
 
 export default function TabLayout() {
@@ -44,6 +44,13 @@ export default function TabLayout() {
                 options={{
                     title: 'Shopping',
                     tabBarIcon: ({ color, size }) => <ShoppingCart color={color} size={size} />,
+                }}
+            />
+            <Tabs.Screen
+                name="settings"
+                options={{
+                    title: 'Settings',
+                    tabBarIcon: ({ color, size }) => <Settings color={color} size={size} />,
                 }}
             />
         </Tabs>
