@@ -1,0 +1,39 @@
+import { TextStyle } from 'react-native';
+
+export const typography = {
+    h1: {
+        fontSize: 32,
+        fontWeight: '700' as const,
+        letterSpacing: -0.5,
+    },
+    h2: {
+        fontSize: 24,
+        fontWeight: '700' as const,
+        letterSpacing: -0.5,
+    },
+    h3: {
+        fontSize: 20,
+        fontWeight: '600' as const,
+    },
+    body: {
+        fontSize: 16,
+        fontWeight: '400' as const,
+        lineHeight: 24,
+    },
+    bodySmall: {
+        fontSize: 14,
+        fontWeight: '400' as const,
+        lineHeight: 20,
+    },
+    caption: {
+        fontSize: 12,
+        fontWeight: '500' as const,
+        textTransform: 'uppercase' as const,
+        letterSpacing: 1,
+    },
+    largeStep: {
+        fontSize: 28,
+        fontWeight: '600' as const,
+        lineHeight: 40,
+    },
+};

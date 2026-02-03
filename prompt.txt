@@ -1,0 +1,8 @@
+I want to build a react native plus expo app that I want to actually deploy to app store and play store. I'm gonna be building in Antigravity IDE. I want you to use the latest version of react native and expo. 
+So I need to make sure you setup everything correctly to be able to do this.
+
+Smart Fridge & Culinary Assistant: Create a sleek cooking assistant react native app where the users snap a photo of their open fridge. The AI should identify visible ingredients and suggest a scrollable list of recipes cards, complete with difficulty ratings, estimated prep times and calorie counts. Include a sidebar filter for dietary restrictions (e.g, vegetarian, keto, diabetic). When a user selects a recipe, launch a “Step-by-Step” cooking mode with large text and read-along capabilities for hands-free use. If an essential ingredient is missing, allow one-click addition to a simple “Shopping List” tab. 
+
+Can you give me a simple bullet point MVP that I could start with inside of Antigravity IDE to build this project properly?
+
+I want you to focus on the UI/UX and all the functionalities with placeholder data for now and then we're gonna add all of the backend.
